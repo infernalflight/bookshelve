@@ -6,9 +6,8 @@ use App\Entity\Book;
 use App\Repository\BookRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\Routing\Attribute\Route;
 
 #[Route('/books', name: 'app_book')]
@@ -16,7 +15,7 @@ final class BookController extends AbstractController
 {
 
     #[Route('/test', name:'_test')]
-    public function index(EntityManagerInterface $em): Response
+    public function test(EntityManagerInterface $em): Response
     {
         $book = new Book();
 
@@ -34,10 +33,26 @@ final class BookController extends AbstractController
         ], Response::HTTP_CREATED);
     }
 
-    #[Route('/list', name: '_list', methods: ['GET'])]
-    public function list(BookRepository $bookRepository): Response
+    #[Route('/list/{page}', name: '_list', methods: ['GET'], requirements: ['page' => '\d+'], defaults: ['page' => 1])]
+    public function list(
+        BookRepository $bookRepository,
+        int $page,
+        #[MapQueryParameter(filter: \FILTER_VALIDATE_INT)] ?int $year,
+        #[MapQueryParameter] ?string $title
+    ): Response
     {
-        $books = $bookRepository->findAll();
+        //$books = $bookRepository->findAll();
+        $limit = $this->getParameter('books_list_limit');
+        $offset = ($page - 1) * $limit;
+
+        $criterias = [];
+
+        if ($year) $criterias['year'] = $year;
+        if ($title) $criterias['title'] = $title;
+
+        $books = $bookRepository->findBooksFromCriterias($limit, $offset, $criterias);
+
+        //$books = $bookRepository->findBy($filters, ['title' => 'ASC'], $limit, $offset);
 
         return $this->json([
             'items' => $books

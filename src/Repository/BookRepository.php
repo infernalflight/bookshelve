@@ -16,6 +16,30 @@ class BookRepository extends ServiceEntityRepository
         parent::__construct($registry, Book::class);
     }
 
+    public function findBooksFromCriterias(int $limit, int $offset, array $criterias = []): array
+    {
+        $qb = $this->createQueryBuilder('b')
+            ->orderBy('b.title', 'ASC')
+            ->setMaxResults($limit)
+            ->setFirstResult($offset);
+
+        if (!empty($criterias['year'])) {
+            $qb->andWhere('b.publishedYear >= :year')
+                ->setParameter('year', $criterias['year'])
+                ->orderBy('b.publishedYear', 'DESC');
+        }
+
+        if (!empty($criterias['title'])) {
+            $qb->andWhere('b.title like :title')
+                ->setParameter('title', '%'.$criterias['title'].'%')
+                ->addOrderBy('b.title', 'ASC');
+        }
+
+        return $qb->getQuery()->getResult();
+    }
+
+
+
 //    /**
 //     * @return Book[] Returns an array of Book objects
 //     */
