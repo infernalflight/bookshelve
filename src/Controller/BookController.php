@@ -2,12 +2,14 @@
 
 namespace App\Controller;
 
+use App\Dto\BookQuery;
 use App\Entity\Book;
 use App\Repository\BookRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
+use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\Routing\Attribute\Route;
 
 #[Route('/books', name: 'app_book')]
@@ -33,7 +35,7 @@ final class BookController extends AbstractController
         ], Response::HTTP_CREATED);
     }
 
-    #[Route('/list/{page}', name: '_list', methods: ['GET'], requirements: ['page' => '\d+'], defaults: ['page' => 1])]
+    #[Route('/list/{page}', name: '_list', requirements: ['page' => '\d+'], defaults: ['page' => 1], methods: ['GET'])]
     public function list(
         BookRepository $bookRepository,
         int $page,
@@ -53,6 +55,25 @@ final class BookController extends AbstractController
         $books = $bookRepository->findBooksFromCriterias($limit, $offset, $criterias);
 
         //$books = $bookRepository->findBy($filters, ['title' => 'ASC'], $limit, $offset);
+
+        return $this->json([
+            'items' => $books
+        ], Response::HTTP_OK, [], ['groups' => 'book:read']);
+    }
+
+    #[Route('/search/{page}', name: '_search', requirements: ['page' => '\d+'], defaults: ['page' => 1], methods: ['GET'])]
+    public function search(int $page, BookRepository $bookRepository, #[MapQueryString] BookQuery $bookQuery): Response
+    {
+        $limit = $this->getParameter('books_list_limit');
+        $offset = ($page - 1) * $limit;
+
+
+
+        //$books = $bookRepository->findBooksFromDto($limit, $offset, $bookQuery);7
+
+        //$books = $bookRepository->findCustomDql();
+
+        $books = $bookRepository->findCustomRawSql();
 
         return $this->json([
             'items' => $books
