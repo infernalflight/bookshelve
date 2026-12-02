@@ -16,6 +16,16 @@ class AuthorRepository extends ServiceEntityRepository
         parent::__construct($registry, Author::class);
     }
 
+    public function getAllAuthorsWithBooks(): array
+    {
+        return $this->createQueryBuilder('a')
+            ->addSelect('b')
+            ->leftJoin('a.books', 'b')
+            ->orderBy('a.birthYear', \SortDirection::Ascending)
+            ->getQuery()->getResult();
+    }
+
+
 //    /**
 //     * @return Author[] Returns an array of Author objects
 //     */

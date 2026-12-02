@@ -5,6 +5,8 @@ namespace App\Entity;
 use App\Repository\BookRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Serializer\Attribute\Ignore;
+use Symfony\Component\Serializer\Attribute\MaxDepth;
 
 
 #[ORM\Entity(repositoryClass: BookRepository::class)]
@@ -15,18 +17,19 @@ class Book
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['book:read', 'author:read'])]
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
-    #[Groups(['book:read'])]
+    #[Groups(['book:read', 'author:read'])]
     private ?string $title = null;
 
     #[ORM\Column(length: 20, unique: true)]
-    #[Groups(['book:read'])]
+    #[Groups(['book:read', 'author:read'])]
     private ?string $isbn = null;
 
     #[ORM\Column(nullable: true)]
-    #[Groups(['book:read'])]
+    #[Groups(['book:read', 'author:read'])]
     private ?int $publishedYear = null;
 
     #[ORM\Column]
