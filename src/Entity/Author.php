@@ -31,7 +31,7 @@ class Author
     /**
      * @var Collection<int, Book>
      */
-    #[ORM\OneToMany(targetEntity: Book::class, mappedBy: 'author', fetch: 'EAGER')]
+    #[ORM\OneToMany(targetEntity: Book::class, mappedBy: 'author', fetch: 'EAGER', orphanRemoval: true)]
     #[Groups(['author:read'])]
     private Collection $books;
 

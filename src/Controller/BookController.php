@@ -3,6 +3,8 @@
 namespace App\Controller;
 
 use App\Dto\BookQuery;
+use App\Dto\input\BookInput;
+use App\Entity\Author;
 use App\Entity\Book;
 use App\Repository\BookRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -10,30 +12,17 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\HttpKernel\Attribute\MapQueryString;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
+use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 
 #[Route('/books', name: 'app_book')]
 final class BookController extends AbstractController
 {
 
-    #[Route('/test', name:'_test')]
-    public function test(EntityManagerInterface $em): Response
-    {
-        $book = new Book();
-
-        $book->setTitle('Notre Dame de Paris')
-            ->setIsbn('1234gdgdd567')
-            ->setPublishedYear(1862);
-
-        $em->persist($book);
-
-        $em->flush();
-
-        return $this->json([
-            'success' => 'un livre a été ajouté',
-            'content' => $book
-        ], Response::HTTP_CREATED);
-    }
+    public function __construct(
+        private readonly EntityManagerInterface $em
+    ) {}
 
     #[Route('/list/{page}', name: '_list', requirements: ['page' => '\d+'], defaults: ['page' => 1], methods: ['GET'])]
     public function list(
@@ -94,5 +83,50 @@ final class BookController extends AbstractController
 
         return $this->json($book, Response::HTTP_OK, [], ['groups' => 'book:read']);
     }
+
+    #[Route('/create', name: '_create', methods: ['POST'])]
+    public function create(#[MapRequestPayload] BookInput $bookInput): Response
+    {
+        $book = new Book();
+        $this->hydrate($book, $bookInput);
+
+        $this->em->persist($book);
+        $this->em->flush();
+
+        return $this->json([], Response::HTTP_CREATED);
+    }
+/*
+    #[Route('/update/{id}', name: '_update', requirements: ['id' => '\d+'], methods: ['PUT'])]
+    public function update(Book $book, #[MapRequestPayload] BookInput $bookInput): Response
+    {
+        $this->hydrate($book, $bookInput);
+        $this->em->flush();
+
+        return $this->json($book, Response::HTTP_OK, [], ['groups' => 'book:read']);
+    }*/
+
+    #[Route('/delete/{id}', name: '_delete', requirements: ['id' => '\d+'], methods: ['DELETE'])]
+    public function delete(Book $book): Response
+    {
+        $this->em->remove($book);
+        $this->em->flush();
+
+        return $this->json([], Response::HTTP_NO_CONTENT);
+    }
+
+    private function hydrate(Book $book, BookInput $input): void
+    {
+        if (empty($book->getAuthor())) {
+            $author = $this->em->getRepository(Author::class)->find($input->authorId)
+                ?? throw new UnprocessableEntityHttpException('Auteur inconnu');
+        }
+
+        $book->setTitle($input->title)
+            ->setIsbn($input->isbn)
+            ->setPublishedYear($input->publishedYear)
+            ->setAuthor($author);
+    }
+
+
 
 }
