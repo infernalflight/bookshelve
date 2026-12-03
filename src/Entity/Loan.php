@@ -100,6 +100,7 @@ class Loan
     public function onPersist(): void
     {
         $this->borrowedAt = new \DateTimeImmutable();
+        $this->dueAt = new \DateTimeImmutable('+21 days');
     }
 
     public function isOverdue(): bool

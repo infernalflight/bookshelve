@@ -57,14 +57,15 @@ class LoanController extends AbstractController
 
         $loan = $loanService->borrow($book, $member);
 
-        return $this->json([]);
+        return $this->json(LoanOutput::fromEntity($loan), Response::HTTP_CREATED);
     }
 
-
     #[Route('/{id}/return', name: '_return', methods: ['PATCH'], requirements: ['id' => '\d+'])]
-    public function giveBack(Loan $loan): JsonResponse
+    public function giveBack(Loan $loan, LoanService $loanService): JsonResponse
     {
-        return $this->json([]);
+        $loan = $loanService->giveBack($loan);
+
+        return $this->json(LoanOutput::fromEntity($loan));
     }
 
     #[Route('/{id}', name: '_delete', methods: ['DELETE'], requirements: ['id' => '\d+'])]
