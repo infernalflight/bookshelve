@@ -30,10 +30,16 @@ security:
             stateless: true
             jwt: ~
 
+    role_hierarchy:
+        ROLE_ADMIN: ROLE_LIBRARIAN
+        ROLE_LIBRARIAN: ROLE_SECURITY
+
     # Note: Only the *first* matching rule is applied
     access_control:
         - { path: ^/api/login$, roles: PUBLIC_ACCESS }
-        - { path: ^/api, roles: IS_AUTHENTICATED_FULLY }
+        - { path: ^/api/(books|authors), methods: [GET], roles: ROLE_USER }
+        - { path: ^/api, methods: [DELETE], roles: ROLE_ADMIN }
+        - { path: ^/api, roles: ROLE_LIBRARIAN }
         # - { path: ^/admin, roles: ROLE_ADMIN }
         # - { path: ^/profile, roles: ROLE_USER }
 
