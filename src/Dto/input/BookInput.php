@@ -2,16 +2,17 @@
 
 namespace App\Dto\input;
 
-use App\Entity\Book;
-use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use App\Validator\UniqueBookEntity;
+use App\Validator\UniqueBookIsbn;
 use Symfony\Component\Validator\Constraints as Assert;
 
 
-#[UniqueEntity(fields: ['isbn'], message: 'Cet ISBN existe déja', entityClass: Book::class)]
-#[UniqueEntity(fields: ['title', 'publishedYear'], message: 'Un titre existe déja avec cette année de publication', entityClass: Book::class)]
+#[UniqueBookIsbn(groups: ['post', 'put'])]
+#[UniqueBookEntity(groups: ['post', 'put'])]
 class BookInput
 {
     public function __construct(
+
         #[Assert\NotBlank(message: "Le titre doit être renseigné")]
         public readonly ?string $title,
 
