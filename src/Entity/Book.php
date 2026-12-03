@@ -171,4 +171,15 @@ class Book
 
         return $this;
     }
+
+    public function isAvailable(): bool
+    {
+        foreach($this->loans as $loan) {
+            if ($loan->getReturnedAt() == null) {
+                return false;
+            }
+        }
+
+        return true;
+    }
 }

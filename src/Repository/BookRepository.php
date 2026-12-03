@@ -19,6 +19,7 @@ class BookRepository extends ServiceEntityRepository
 
     public function findBooksFromCriterias(int $limit, int $offset, array $criterias = []): array
     {
+
         $qb = $this->createQueryBuilder('b')
             ->orderBy('b.title', \SortDirection::Ascending)
             ->setMaxResults($limit)

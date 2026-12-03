@@ -127,4 +127,14 @@ class Member
     {
         $this->registeredAt = new \DateTimeImmutable();
     }
+
+    public function hasLateBooks(): bool
+    {
+        foreach($this->loans as $loan) {
+            if ($loan->getReturnedAt() === null && $loan->getDueAt() < new \DateTimeImmutable()) {
+                return true;
+            }
+        }
+        return false;
+    }
 }
